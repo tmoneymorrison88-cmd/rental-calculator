@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Cash Flow & ROI Calculator</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #131c2e;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --border: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+            text-align: center;
+            color: var(--text-main);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .results {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border);
+            display: none;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .result-row .val {
+            font-weight: 700;
+        }
+
+        .result-row.highlight {
+            font-size: 1.25rem;
+            color: var(--success);
+            padding: 10px;
+            background-color: rgba(16, 185, 129, 0.1);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Rental Property ROI Calculator</h1>
+    <p class="subtitle">Analyze deal cash flow and cash-on-cash returns instantly.</p>
+    
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label for="purchasePrice">Purchase Price ($)</label>
+            <input type="number" id="purchasePrice" value="250000">
+        </div>
+        
+        <div class="form-group">
+            <label for="downPayment">Down Payment (%)</label>
+            <input type="number" id="downPayment" value="20">
+        </div>
+        
+        <div class="form-group">
+            <label for="interestRate">Interest Rate (%)</label>
+            <input type="number" id="interestRate" value="6.5" step="0.1">
+        </div>
+        
+        <div class="form-group">
+            <label for="monthlyRent">Monthly Rent ($)</label>
+            <input type="number" id="monthlyRent" value="2100">
+        </div>
+        
+        <div class="form-group">
+            <label for="expenses">Expenses/Maint. ($/mo)</label>
+            <input type="number" id="expenses" value="400">
+        </div>
+    </div>
+    
+    <button onclick="calculateROI()">Analyze Property</button>
+    
+    <div class="results" id="resultsBlock">
+        <div class="result-row">
+            <span>Total Cash Invested:</span>
+            <span class="val" id="cashInvested">$0.00</span>
+        </div>
+        <div class="result-row">
+            <span>Estimated Mortgage ($/mo):</span>
+            <span class="val" id="mortgagePayment">$0.00</span>
+        </div>
+        <div class="result-row highlight">
+            <span>Net Monthly Cash Flow:</span>
+            <span class="val" id="cashFlow">$0.00</span>
+        </div>
+        <div class="result-row">
+            <span>Annual Cash Flow:</span>
+            <span class="val" id="annualCashFlow">$0.00</span>
+        </div>
+        <div class="result-row highlight">
+            <span>Cash-on-Cash ROI:</span>
+            <span class="val" id="roiPct">0.00%</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateROI() {
+        const price = parseFloat(document.getElementById('purchasePrice').value);
+        const downPct = parseFloat(document.getElementById('downPayment').value) / 100;
+        const rate = parseFloat(document.getElementById('interestRate').value) / 100;
+        const rent = parseFloat(document.getElementById('monthlyRent').value);
+        const expenses = parseFloat(document.getElementById('expenses').value);
+
+        if (isNaN(price) || isNaN(downPct) || isNaN(rate) || isNaN(rent) || isNaN(expenses)) {
+            alert("Please fill out all fields with valid numbers.");
+            return;
+        }
+
+        // Calculation logic
+        const cashDown = price * downPct;
+        const loanAmount = price - cashDown;
+        
+        // Standard 30-year fixed mortgage formula
+        const monthlyRate = rate / 12;
+        const totalPayments = 30 * 12;
+        let mortgage = 0;
+        
+        if (monthlyRate > 0) {
+            mortgage = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, totalPayments)) / (Math.pow(1 + monthlyRate, totalPayments) - 1);
+        } else {
+            mortgage = loanAmount / totalPayments;
+        }
+
+        const netMonthlyCashFlow = rent - mortgage - expenses;
+        const netAnnualCashFlow = netMonthlyCashFlow * 12;
+        const cashOnCashROI = (netAnnualCashFlow / cashDown) * 100;
+
+        // Update UI
+        document.getElementById('cashInvested').innerText = '$' + cashDown.toLocaleString(undefined, {maximumFractionDigits: 0});
+        document.getElementById('mortgagePayment').innerText = '$' + mortgage.toLocaleString(undefined, {maximumFractionDigits: 2});
+        document.getElementById('cashFlow').innerText = '$' + netMonthlyCashFlow.toLocaleString(undefined, {maximumFractionDigits: 2});
+        document.getElementById('annualCashFlow').innerText = '$' + netAnnualCashFlow.toLocaleString(undefined, {maximumFractionDigits: 0});
+        document.getElementById('roiPct').innerText = cashOnCashROI.toFixed(2) + '%';
+        
+        document.getElementById('resultsBlock').style.display = 'block';
+    }
+</script>
+</body>
+</html>
